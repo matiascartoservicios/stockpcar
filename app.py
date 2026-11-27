@@ -50,6 +50,16 @@ def estado_de(v):
     return None  # vendido / se fue / vacío -> no se muestra
 
 
+def tipo_de(v):
+    """Columna 'unidad' de la hoja: Auto / Moto / Utilitario."""
+    u = texto(v).lower()
+    if u.startswith("moto"):
+        return "moto"
+    if u.startswith("util"):
+        return "utilitario"
+    return "auto"
+
+
 def numero(v):
     d = re.sub(r"\D", "", texto(v))
     return int(d) if d else None
@@ -85,7 +95,7 @@ def preparar(df):
 
         unidades.append(
             {
-                "tipo": "moto" if "moto" in texto(r.get("unidad")).lower() else "auto",
+                "tipo": tipo_de(r.get("unidad")),
                 "marca": lindo(texto(r.get("Marca"))) if len(texto(r.get("Marca"))) > 3 else texto(r.get("Marca")),
                 "modelo": lindo(modelo),
                 "anio": numero(r.get("Año")),
@@ -133,8 +143,12 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
 #pcar .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
 
 #pcar .top{position:sticky;top:0;z-index:40;background:var(--navy);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.08)}
-#pcar .nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
-#pcar .nav img{height:40px;display:block;border-radius:6px}
+#pcar .nav{display:flex;align-items:center;justify-content:space-between;height:92px;gap:16px}
+/* El PNG del logo trae un recuadro azul con mucho margen: se recorta para mostrar solo las letras */
+#pcar .logo{--lh:112px;display:block;overflow:hidden;flex:none;
+  width:calc(var(--lh)*640/480);height:calc(var(--lh)*268/480)}
+#pcar .logo img{display:block;height:var(--lh);width:auto;max-width:none;
+  margin-left:calc(var(--lh)*-320/480);margin-top:calc(var(--lh)*-100/480)}
 #pcar .nav-links{display:flex;gap:8px;align-items:center}
 #pcar .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;transition:.2s}
 #pcar .btn-ghost{border:1px solid rgba(255,255,255,.25)}
@@ -147,6 +161,12 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
 #pcar .hero h1{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.05;max-width:640px;color:#fff}
 #pcar .hero h1 span{color:#ffb38f}
 #pcar .hero p{margin-top:16px;color:#c9d6e8;font-size:18px;max-width:520px}
+#pcar .garantia{margin-top:28px}
+#pcar .garantia small{display:block;color:#a9bbd3;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+#pcar .sellos{display:flex;gap:10px;flex-wrap:wrap}
+#pcar .sellos span{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+  color:#fff;font-weight:700;font-size:15px;padding:9px 16px 9px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.03em}
+#pcar .sellos svg{width:20px;height:20px;color:#4ade80;flex:none}
 #pcar .stats{display:flex;gap:32px;margin-top:32px;flex-wrap:wrap}
 #pcar .stats b{display:block;font-size:28px;font-weight:800}
 #pcar .stats small{color:#a9bbd3;font-size:13px}
@@ -217,6 +237,8 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
 
 @media (max-width:720px){
   #pcar .nav-links .btn span{display:none}
+  #pcar .nav{height:76px}
+  #pcar .logo{--lh:84px}
   #pcar .toolbar{grid-template-columns:1fr 1fr}
   #pcar .search{grid-column:1/-1}
   #pcar .hero{padding:36px 0 84px}
@@ -228,11 +250,12 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
 """
 
 ICONO_WA = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>'
-ICONO_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>'
+ICONO_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10z"/><path d="m8 12 3 3 5-6"/></svg>'
+ICONO_PIN ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>'
 
 HTML = f"""
   <div class="top"><div class="wrap nav">
-    <a href="#"><img src="{URL_LOGO}" alt="PCAR Autos"></a>
+    <a href="#" class="logo"><img src="{URL_LOGO}" alt="PCAR Autos"></a>
     <div class="nav-links">
       <a class="btn btn-ghost" href="{URL_MAPS}" target="_blank" rel="noopener">{ICONO_PIN}<span>Cómo llegar</span></a>
       <a class="btn btn-wa" href="https://wa.me/{NUMERO_WA}" target="_blank" rel="noopener">{ICONO_WA}<span>WhatsApp</span></a>
@@ -241,11 +264,14 @@ HTML = f"""
 
   <section class="hero"><div class="wrap">
     <h1>Tu próximo auto, <span>revisado y listo</span> para manejar.</h1>
-    <p>Usados seleccionados en {ZONA}. Mirá cada unidad en detalle y consultanos directo por WhatsApp.</p>
-    <div class="stats">
-      <div><b id="sTotal">–</b><small>unidades en stock</small></div>
-      <div><b id="sFrom">–</b><small>precio desde</small></div>
-      <div><b>{ZONA}</b><small>vení a verlos</small></div>
+    <p>Usados seleccionados. Mirá cada unidad en detalle y consultanos directo por WhatsApp.</p>
+    <div class="garantia">
+      <small>Todas nuestras unidades se entregan</small>
+      <div class="sellos">
+        <span>{ICONO_OK}Transferidas</span>
+        <span>{ICONO_OK}Con VTV vigente</span>
+        <span>{ICONO_OK}Libre deuda</span>
+      </div>
     </div>
   </div></section>
 
@@ -313,14 +339,11 @@ const ico={
 };
 
 let tipo="auto";
-const ars=STOCK.filter(c=>c.moneda==="ARS"&&c.precio).map(c=>c.precio);
-$("#sTotal").textContent=STOCK.length;
-$("#sFrom").textContent=ars.length?"$ "+(Math.min(...ars)/1e6).toLocaleString("es-AR",{maximumFractionDigits:1})+" M":"–";
 [...new Set(STOCK.map(c=>c.marca))].sort().forEach(b=>$("#brand").insertAdjacentHTML("beforeend",`<option>${esc(b)}</option>`));
 
 function tabs(){
   const n=f=>STOCK.filter(f).length;
-  const defs=[["auto","Autos",c=>c.tipo==="auto",""],["moto","Motos",c=>c.tipo==="moto",""],["oportunidad","🔥 Oportunidades",c=>c.estado==="oportunidad","deal"]];
+  const defs=[["auto","Autos",c=>c.tipo==="auto",""],["utilitario","Utilitarios",c=>c.tipo==="utilitario",""],["moto","Motos",c=>c.tipo==="moto",""]];
   $("#tabs").innerHTML=defs.filter(d=>n(d[2])>0||d[0]==="auto").map(([k,l,f,cls])=>`<button class="tab ${cls} ${tipo===k?"on":""}" data-t="${k}">${l}<span class="n">${n(f)}</span></button>`).join("")+`<span class="count" id="count"></span>`;
   root.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tipo=b.dataset.t;tabs();render()});
 }
